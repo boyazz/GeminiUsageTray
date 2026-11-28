@@ -18,9 +18,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("GeminiUsageTray")]
 [assembly: AssemblyDescription("Windows 系统托盘 Gemini 使用余量监控工具")]
 [assembly: AssemblyProduct("GeminiUsageTray")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]
 
 namespace GeminiUsageTray
 {
@@ -140,7 +140,7 @@ namespace GeminiUsageTray
         private static readonly string USAGE_URL = "https://" + USAGE_HOST + USAGE_PATH;
         private const string RUN_REG_PATH = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string APP_NAME = "GeminiUsageTray";
-        private const string APP_VERSION = "v1.0.1";
+        private const string APP_VERSION = "v1.0.2";
 
         private WebView2 _webView;
         private NotifyIcon _notifyIcon;
@@ -535,7 +535,7 @@ namespace GeminiUsageTray
 
             if (fiveHrRem.HasValue && weeklyRem.HasValue)
             {
-                displayRem = Math.Min(fiveHrRem.Value, weeklyRem.Value);
+                displayRem = fiveHrRem.Value;
                 string fiveResetTip = string.IsNullOrEmpty(fiveHrReset) ? "" : (" 重置" + fiveHrReset);
                 string weekResetTip = string.IsNullOrEmpty(weeklyReset) ? "" : (" 重置" + weeklyReset);
                 tooltip = string.Format("Gemini ({0})\n当前:{1}%{3}\n每周:{2}%{4}",
