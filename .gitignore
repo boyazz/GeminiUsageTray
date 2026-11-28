@@ -1,0 +1,16 @@
+# 构建产物与依赖二进制文件（由 build.bat 自动拉取和生成）
+dist/
+nuget_tmp/
+*.exe
+*.dll
+*.pdb
+
+# 个人登录缓存（严禁上传到公开仓库！）
+UserData/
+
+# IDE 与系统临时文件
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.user
