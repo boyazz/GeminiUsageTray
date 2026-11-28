@@ -1,6 +1,6 @@
 # GeminiUsageTray
 
-> Windows 10/11 (x64) | 当前版本：`v1.0.0` | 单文件体积：约 820 KB | 开源协议：MIT
+> Windows 10/11 (x64) | 当前版本：`v1.0.1` | 单文件体积：约 820 KB | 开源协议：MIT
 
 一款轻量级的 Windows 系统托盘工具，用于实时监控并显示 Google Gemini 的剩余使用额度（当前窗口余量 & 每周限额余量）以及对应的重置时间。
 
@@ -22,7 +22,7 @@
 ## 快速开始
 
 ### 1. 下载运行
-前往仓库右侧 **Releases** 页面下载最新版本的 `GeminiUsageTray.exe`，放到任意目录后双击运行即可。
+前往仓库右侧 **Releases** 页面下载最新版本的 `GeminiUsageTray-v1.0.1.exe`（文件名带版本号，方便区分不同版本），放到任意目录后双击运行即可。
 
 > **系统要求**：Windows 10 / Windows 11（64 位），系统需已安装 Microsoft Edge WebView2 运行时（Windows 10/11 默认已自带）。
 
@@ -59,7 +59,7 @@ cd GeminiUsageTray
 build.bat
 ```
 
-`build.bat` 会在缺少依赖时自动从 NuGet 拉取 `Microsoft.Web.WebView2`，随后将所有依赖打包为单文件可执行程序，输出到 `dist\GeminiUsageTray.exe`。
+`build.bat` 会在缺少依赖时自动从 NuGet 拉取 `Microsoft.Web.WebView2`，自动读取源码版本号并将所有依赖打包为单文件可执行程序，输出到 `dist\GeminiUsageTray-<版本号>.exe`。
 
 ---
 

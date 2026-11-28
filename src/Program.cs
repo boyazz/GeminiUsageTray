@@ -18,9 +18,9 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("GeminiUsageTray")]
 [assembly: AssemblyDescription("Windows 系统托盘 Gemini 使用余量监控工具")]
 [assembly: AssemblyProduct("GeminiUsageTray")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 namespace GeminiUsageTray
 {
@@ -140,7 +140,7 @@ namespace GeminiUsageTray
         private static readonly string USAGE_URL = "https://" + USAGE_HOST + USAGE_PATH;
         private const string RUN_REG_PATH = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string APP_NAME = "GeminiUsageTray";
-        private const string APP_VERSION = "v1.0.0";
+        private const string APP_VERSION = "v1.0.1";
 
         private WebView2 _webView;
         private NotifyIcon _notifyIcon;
@@ -609,23 +609,72 @@ namespace GeminiUsageTray
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
                 g.Clear(Color.Transparent);
 
-                using (GraphicsPath path = CreateRoundedRectPath(new Rectangle(2, 2, size - 4, size - 4), 14))
+                // 铺满整个托盘图标画布并使用更紧凑的圆角，让图标在任务栏中视觉面积最大化
+                using (GraphicsPath bgPath = CreateRoundedRectPath(new Rectangle(0, 0, size, size), 8))
                 using (SolidBrush bgBrush = new SolidBrush(bgColor))
                 {
-                    g.FillPath(bgBrush, path);
+                    g.FillPath(bgBrush, bgPath);
                 }
 
-                float fontSize = text.Length >= 3 ? 23F : (text.Length == 2 ? 32F : 34F);
-                using (Font font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Pixel))
-                using (SolidBrush textBrush = new SolidBrush(Color.White))
-                using (StringFormat sf = new StringFormat())
+                if (!string.IsNullOrEmpty(text))
                 {
-                    sf.Alignment = StringAlignment.Center;
-                    sf.LineAlignment = StringAlignment.Center;
-                    g.DrawString(text, font, textBrush, new RectangleF(0, 2, size, size), sf);
+                    bool hasNonAscii = false;
+                    for (int i = 0; i < text.Length; i++)
+                    {
+                        if (text[i] > 127)
+                        {
+                            hasNonAscii = true;
+                            break;
+                        }
+                    }
+
+                    using (GraphicsPath textPath = new GraphicsPath())
+                    using (FontFamily family = new FontFamily(hasNonAscii ? "Microsoft YaHei UI" : "Segoe UI"))
+                    using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
+                    {
+                        sf.FormatFlags |= StringFormatFlags.NoWrap;
+                        textPath.AddString(text, family, (int)FontStyle.Bold, 58F, PointF.Empty, sf);
+
+                        RectangleF bounds = textPath.GetBounds();
+                        if (bounds.Width > 0 && bounds.Height > 0)
+                        {
+                            float maxW = text.Length >= 3 ? (size - 4F) : (size - 6F);
+                            float maxH = size - 10F;
+
+                            float scaleX = Math.Min(1.0F, maxW / bounds.Width);
+                            float scaleY = Math.Min(1.0F, maxH / bounds.Height);
+
+                            if (text.Length >= 3)
+                            {
+                                // 3位数字（如 100）允许适度纵向拉伸，保持数字饱满清晰
+                                scaleY = Math.Min(scaleY, scaleX * 1.28F);
+                            }
+                            else
+                            {
+                                float uniform = Math.Min(scaleX, scaleY);
+                                scaleX = uniform;
+                                scaleY = uniform;
+                            }
+
+                            using (Matrix m = new Matrix())
+                            {
+                                m.Translate(-bounds.Left - bounds.Width / 2F, -bounds.Top - bounds.Height / 2F);
+                                m.Scale(scaleX, scaleY, MatrixOrder.Append);
+                                m.Translate(size / 2F, size / 2F, MatrixOrder.Append);
+                                textPath.Transform(m);
+                            }
+
+                            using (SolidBrush textBrush = new SolidBrush(Color.White))
+                            {
+                                g.FillPath(textBrush, textPath);
+                            }
+                        }
+                    }
                 }
 
                 IntPtr hIcon = bmp.GetHicon();
