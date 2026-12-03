@@ -412,7 +412,7 @@ namespace GeminiUsageTray
                 _updateTimer.Start();
 
                 // 启动 10 秒后自动静默检查一次更新
-                Task.Run(async () =>
+                var _ = Task.Run(async () =>
                 {
                     await Task.Delay(10000);
                     if (!_isQuitting && !this.IsDisposed)

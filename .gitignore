@@ -14,3 +14,6 @@ UserData/
 Thumbs.db
 Desktop.ini
 *.user
+
+# 本地交接文档（不上传到公开仓库）
+AI_HANDOFF.md
